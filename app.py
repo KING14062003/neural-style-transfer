@@ -9,6 +9,9 @@ from wtforms.validators import InputRequired
 from PIL import Image
 from torchvision import transforms
 import io
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
 
 from utils.models import VGGEncoder, Decoder
 from utils.utils import adaptive_instance_normalization, calc_mean_std
@@ -33,11 +36,15 @@ class UploadForm(FlaskForm):
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-encoder = VGGEncoder('vgg_normalised.pth').to(device)
+encoder_path = BASE_DIR / "vgg_normalised.pth"
+decoder_path = BASE_DIR / "experiment" / "final" / "decoder_final.pth"
+
+encoder = VGGEncoder(str(encoder_path)).to(device)
 decoder = Decoder().to(device)
+
 decoder.load_state_dict(
     torch.load(
-        r'C:\Users\samda\OneDrive\Desktop\nstproject\experiment\final\decoder_final.pth',
+        decoder_path,
         map_location=device,
         weights_only=True
     )
